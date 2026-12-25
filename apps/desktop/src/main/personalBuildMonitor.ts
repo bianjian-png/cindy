@@ -12,7 +12,16 @@ export function consumePersonalMonitorEnvironment(env: NodeJS.ProcessEnv) {
   delete env.CINDY_PERSONAL_ASSET_DIGEST;
   return directory && generation ? { directory, generation, assetDigest } : null;
 }
-export const personalMonitorEnvironment = consumePersonalMonitorEnvironment(process.env);
+export let personalMonitorEnvironment: ReturnType<typeof consumePersonalMonitorEnvironment> = null;
+let personalMonitorEnvironmentConfigured = false;
+export function configurePersonalMonitorEnvironment(env: NodeJS.ProcessEnv, isolatedDevProfile: boolean): void {
+  if (personalMonitorEnvironmentConfigured) return;
+  if (isolatedDevProfile && (env.CINDY_PERSONAL_MONITOR_DIR || env.CINDY_PERSONAL_GENERATION || env.CINDY_PERSONAL_ASSET_DIGEST)) {
+    throw new Error('ISOLATED_DEV_ENVIRONMENT_INVALID');
+  }
+  personalMonitorEnvironment = isolatedDevProfile ? null : consumePersonalMonitorEnvironment(env);
+  personalMonitorEnvironmentConfigured = true;
+}
 let monitorOwned = false;
 export function ownsPersonalBuildMonitor() { return monitorOwned; }
 

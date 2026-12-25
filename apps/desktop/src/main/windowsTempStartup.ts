@@ -13,6 +13,8 @@ function readProcessKind(): WindowsTempProcessKind {
   }
 }
 
-export const windowsTempStartup = process.platform === 'win32'
-  ? correctWindowsTempEnvironment(process.env, readProcessKind(), directory => app.setPath('temp', directory))
-  : null;
+export function configureWindowsTempStartup() {
+  return process.platform === 'win32'
+    ? correctWindowsTempEnvironment(process.env, readProcessKind(), directory => app.setPath('temp', directory))
+    : null;
+}
