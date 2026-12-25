@@ -67,6 +67,7 @@
     "ui:check:selftest": "node --test apps/desktop/scripts/ui-page/runner.selftest.mjs",
     "ui:check:publish": "node apps/desktop/scripts/ui-page/publish.mjs",
     "dev:desktop": "node scripts/ensure-deps.mjs && node scripts/ensure-dev-runtime-assets.mjs && pnpm --filter desktop dev",
+    "dev:desktop:isolated": "node scripts/dev-isolated.mjs",
     "dev:desktop:remote": "node scripts/ensure-deps.mjs && node scripts/ensure-dev-runtime-assets.mjs && pnpm --filter desktop dev:remote",
     "dev:terminal": "node scripts/dev-terminal.mjs",
     "restart:desktop:remote": "node scripts/desktop-restart-runner.mjs --wait-ready",

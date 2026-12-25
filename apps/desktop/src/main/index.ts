@@ -1,8 +1,7 @@
-import { windowsTempStartup } from './windowsTempStartup.js';
-import './personalBuildMonitor.js';
+import { configureWindowsTempStartup } from './windowsTempStartup.js';
 import { configureWindowsDirectoryPin } from './utils/pinnedDirectory.js';
 import { configureWindowsAtomicRename } from './windowsAtomicRename.js';
-import './personalLaunchCwd.js';
+import { configurePersonalLaunchCwd } from './personalLaunchCwd.js';
 import fixPath from 'fix-path';
 import { ensureMacPackageManagerPath } from './agentToolPath.js';
 import { app, dialog, protocol, utilityProcess } from 'electron';
@@ -69,6 +68,8 @@ import {
 } from './devKeychainName.js';
 import { createKeychainMarkerIo } from './devKeychainMarkerIo.js';
 import { isPackagedNativeAbiSmoke, runPackagedNativeAbiSmoke } from './packagedNativeAbiSmoke.js';
+import { configureIsolatedDevProfile } from './devRootIsolation.js';
+import { configurePersonalMonitorEnvironment } from './personalBuildMonitor.js';
 
 if (isPackagedNativeAbiSmoke()) {
   void runPackagedNativeAbiSmoke();
@@ -80,6 +81,10 @@ if (isPackagedNativeAbiSmoke()) {
 }
 
 async function startDesktop(): Promise<void> {
+  const isolatedDevProfile = configureIsolatedDevProfile(app, process.env, app.isPackaged, process.cwd());
+  configurePersonalMonitorEnvironment(process.env, isolatedDevProfile !== null);
+  configurePersonalLaunchCwd();
+  const windowsTempStartup = configureWindowsTempStartup();
   bufferCindyVersionOpenEvents();
   clearInheritedServiceAttachment(process.env);
   const instanceConfig = initializeInstanceConfig();
@@ -293,7 +298,7 @@ async function startDesktop(): Promise<void> {
     const keychainMarkerPath = path.join(devFlags.userDataDirOverride, KEYCHAIN_IDENTITY_MARKER_FILE);
     const keychainDecision = resolveDevKeychainDecision({
       isPackaged: app.isPackaged,
-      isolated: devFlags.isolated && devFlags.isolatedDirIsEpochDerived,
+      isolated: devFlags.isolated && (devFlags.isolatedDirIsEpochDerived || isolatedDevProfile !== null),
       hasDirOverride: true,
       io: createKeychainMarkerIo({
         markerPath: keychainMarkerPath,
@@ -327,7 +332,7 @@ async function startDesktop(): Promise<void> {
   initLogger({
     isPackaged: app.isPackaged,
     userDataDir: profileDir,
-    logDir: desktopRuntimeKind(process.env) === 'client' ? path.join(profileDir, 'logs') : undefined,
+    logDir: isolatedDevProfile?.logsDir ?? (desktopRuntimeKind(process.env) === 'client' ? path.join(profileDir, 'logs') : undefined),
     version: app.getVersion(),
   });
   if (windowsTempStartup) {
